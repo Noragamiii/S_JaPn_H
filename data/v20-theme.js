@@ -117,8 +117,15 @@ const HAT={
 const PROP={flag:`<svg viewBox="0 0 40 40" class="m20-psvg"><rect x="4" y="4" width="2.6" height="34" rx="1.2" fill="#8d6e63"/><rect x="6" y="6" width="30" height="20" fill="#da251d"/><path d="M21,9L22.8,14.3L28.4,14.3L23.9,17.6L25.6,22.9L21,19.6L16.4,22.9L18.1,17.6L13.6,14.3L19.2,14.3Z" fill="#ffcd00"/></svg>`,
   star:`<svg viewBox="0 0 40 40" class="m20-psvg"><rect x="19" y="22" width="2.4" height="17" fill="#8d6e63"/><path d="M20,2L24.5,13.5L37,14L27,22L30.5,34L20,27L9.5,34L13,22L3,14L15.5,13.5Z" fill="#ff922b" stroke="#c2410c" stroke-width="1.6" stroke-linejoin="round"/><circle cx="20" cy="18" r="3" fill="#ffe066"/></svg>`,
   bc:`<svg viewBox="0 0 40 40" class="m20-psvg"><rect x="6" y="8" width="28" height="28" rx="3" fill="#5c940d" stroke="#2b5000" stroke-width="1.8"/><path d="M6,22H34M20,8V36" stroke="#e9d8a6" stroke-width="2.2"/></svg>`};
-function mascot(t,big){ const sp=t.sp; const art=safe(()=>LTART.draw(sp,{}),""); const p=PROP[t.prop]||`<span class="m20-pem">${t.prop}</span>`;
-  return `<div class="m20-mas${big?" big":""}" title="${H(t.n)}">${art}<svg class="m20-hat" viewBox="0 0 100 100" aria-hidden="true">${HAT[t.hat]||""}</svg><span class="m20-prop">${p}</span></div>` }
+/* v27: linh vật của mọi chủ đề là Mao Mao (ảnh bạn đồng hành của bạn, data/buddy-my.js) đội mũ / cài hoa theo chủ đề.
+   Khung ảnh bạn đồng hành 200×285; khung linh vật lấy phần đầu đến tay (x −40…240, y −40…240) để mũ nằm vừa trên tóc. */
+const MMX="translate(50 33) scale(1) translate(-50 -42)";
+const MMHAT={flower:"translate(50 31.2) scale(1.07) translate(-50 -42)",rose:"translate(50 37.5) scale(1.12) translate(-50 -42)",
+  band:"translate(50 34.6) scale(1.12) translate(-50 -42)",khan:"translate(50 34.2) scale(1.1) translate(-50 -42)",grad:"translate(50 31.5) scale(1.04) translate(-50 -42)"};
+function mmArt(){ const u=window.BD_MY_IMG; if(!u) return ""; return `<svg class="m20-mm" viewBox="-40 -40 280 280" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true"><g class="m20-mmb"><image href="${u}" xlink:href="${u}" x="0" y="0" width="200" height="285" preserveAspectRatio="xMidYMid meet"/></g></svg>` }
+function mascot(t,big){ const mm=mmArt(); const art=mm||safe(()=>LTART.draw(t.sp,{}),""); const p=PROP[t.prop]||`<span class="m20-pem">${t.prop}</span>`;
+  const hat=HAT[t.hat]||""; const hg=mm&&hat?`<g class="m20-mmh" transform="${MMHAT[t.hat]||MMX}">${hat}</g>`:hat;
+  return `<div class="m20-mas${mm?" m20-ismm":""}${big?" big":""}" title="${H(t.n)}">${art}<svg class="m20-hat" viewBox="0 0 100 100" aria-hidden="true">${hg}</svg><span class="m20-prop">${p}</span></div>` }
 
 /* ================= áp dụng màu và hiệu ứng ================= */
 function applyCSS(t){ safe(()=>ambient(t)); let el=$("#m20-thcss"); if(!el){ el=document.createElement("style"); el.id="m20-thcss"; document.head.appendChild(el) }
@@ -162,5 +169,9 @@ function inject(){ const t=cur(); if(!t) return; if(typeof view==="undefined"||v
 const _r=window.render; if(typeof _r==="function") window.render=function(){ const out=_r.apply(this,arguments); safe(inject); return out };
 const _ms=window.mergeState; if(typeof _ms==="function") window.mergeState=function(inc){ const r=_ms.apply(this,arguments); try{ const x=inc&&inc.m20&&inc.m20.th; if(x&&(inc.m20.t||0)>(S.m20&&S.m20.t||0)){ Object.assign(opt(),x) } safe(()=>applyCSS(cur())) }catch(e){} return r };
 safe(()=>applyCSS(cur())); safe(inject);
+{ const st=document.createElement("style"); st.id="m20-mmcss"; st.textContent=`.m20-ismm .m20-hat{overflow:visible}
+.m20-ismm>svg{transform-origin:50% 92%;animation:m20MM 3.4s ease-in-out infinite}
+@keyframes m20MM{0%,100%{transform:none}30%{transform:rotate(-2deg) translateY(-1.5%)}65%{transform:rotate(1.5deg) translateY(-.5%)}}
+@media (prefers-reduced-motion:reduce){.m20-ismm>svg{animation:none}}`; document.head.appendChild(st) }
 window.V20TH={cur,pick,lunar,TH,mascot,rain,bonus:()=>{ const t=cur(); return t&&t.bonus||1 }};
 })();
