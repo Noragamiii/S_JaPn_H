@@ -4525,7 +4525,14 @@ function gmItems(src,mode){
   if(src==="gram") return KX.G.filter(g=>g.vi&&g.t).map(g=>({id:"g"+g.i,a:g.t.replace(/<[^>]*>/g,""),b:g.vi,kind:"g",g}));
   return gmKanjiPool(src).map(e=>gmItemK(e,mode)).filter(x=>x.b);
 }
-function gmScore(it){const v=(S.kg||{})[it.id]; let w=Math.random()*1.2; if(!v) w+=1; else {w+=v.ng*.9-(v.s||0)*.45; if(Date.now()-(v.t||0)>3*864e5) w+=.6} return w}
+/* v24: chữ Hán / từ nằm trong những từ bạn hay sai (phần luyện từ + các game) được ra nhiều hơn */
+let _GWB={t:0,k:{},w:{}};
+function gmWordBonus(it){ if(Date.now()-_GWB.t>60000){ const k={}, w={}; const add=(x,v)=>{ x=String(x); w[x]=(w[x]||0)+v; for(const ch of x) if(KX.BY[ch]) k[ch]=(k[ch]||0)+v };
+    Object.entries(S.ws||{}).forEach(([x,s])=>{ if(s&&(s.x||0)>=1) add(x,Math.min(3,s.x)*.3) });
+    try{ Object.entries((window.V18&&V18.M().wk)||{}).forEach(([x,c])=>{ if(!String(x).startsWith("g:")) add(x,.4+Math.min(3,(c&&c.n)||1)*.2) }) }catch(e){}
+    _GWB={t:Date.now(),k,w} }
+  return Math.min(1.5,it.kind==="k"?(_GWB.k[it.id]||0):it.kind==="t"?(_GWB.w[it.a]||0):0) }
+function gmScore(it){const v=(S.kg||{})[it.id]; let w=Math.random()*1.2; if(!v) w+=1; else {w+=v.ng*.9-(v.s||0)*.45; if(Date.now()-(v.t||0)>3*864e5) w+=.6} try{ w+=gmWordBonus(it) }catch(e){} return w}
 function gmPick(items,n,avoid){
   const seenA=new Set(), seenB=new Set(), out=[]; const av=avoid||new Set();
   const ord=items.map(it=>[gmScore(it)-(av.has(it.id)?3:0),it]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
@@ -4962,13 +4969,21 @@ boot();
 <script src="data/v17-data.js?v=17a"></script>
 <script src="data/v17.js?v=19c"></script>
 <script src="data/v18-art.js?v=18a"></script>
-<script src="data/v18.js?v=20a"></script>
+<script src="data/v18.js?v=24a"></script>
 <script src="data/v18-g2.js?v=19e"></script>
 <script src="data/v19.js?v=19c"></script>
 <script src="data/v20-lt-art.js?v=20a"></script>
-<script src="data/v20-lt.js?v=21a"></script>
+<script src="data/v23-canh.js?v=23a"></script>
+<script src="data/v23-fx.js?v=24a"></script>
+<script src="data/v23-data.js?v=24a"></script>
+<script src="data/v20-lt.js?v=24b"></script>
+<script src="linh-thu/danh-sach.js"></script>
+<script src="data/v22-anh.js?v=26b"></script>
+<script src="data/v24-guide.js?v=24a"></script>
+<script src="data/v25-kjart.js?v=25b"></script>
+<script src="data/v25-tuduy.js?v=25b"></script>
 <script src="data/v20-pic.js?v=20a"></script>
-<script src="data/v20-vocab.js?v=20a"></script>
+<script src="data/v20-vocab.js?v=25a"></script>
 <script src="data/v20-theme.js?v=21a"></script>
 <script src="data/v20-adv.js?v=20a"></script>
 

@@ -42,7 +42,7 @@ function merge18(inc){ if(!inc||typeof inc!=="object") return; const m=M(); cons
   m.tw.best=Math.max(m.tw.best||0,(inc.tw||{}).best||0); m.ar.best=Math.max(m.ar.best||0,(inc.ar||{}).best||0);
   const g=inc.g2||{}; Object.entries(g.best||{}).forEach(([k,v])=>{ m.g2.best[k]=Math.max(m.g2.best[k]||0,+v||0) }); m.g2.runs=Math.max(m.g2.runs||0,g.runs||0); m.g2.wins=Math.max(m.g2.wins||0,g.wins||0);
   Object.entries(inc.wk||{}).forEach(([k,v])=>{ const c=m.wk[k]; if(v&&(!c||(v.t||0)>(c.t||0))) m.wk[k]=v });
-  if(newer){ ["cls","eq","inv","bar","el","cp","opt","en","enDay"].forEach(k=>{ if(inc[k]!=null) m[k]=inc[k] }); m.ar.pts=(inc.ar||{}).pts||m.ar.pts; if(g.run!==undefined) m.g2.run=g.run; m.t=inc.t } }
+  if(newer){ ["cls","eq","inv","bar","el","cp","opt","en","enDay","qk"].forEach(k=>{ if(inc[k]!=null) m[k]=inc[k] }); m.ar.pts=(inc.ar||{}).pts||m.ar.pts; if(g.run!==undefined) m.g2.run=g.run; m.t=inc.t } }
 const _ms=window.mergeState;
 if(typeof _ms==="function") window.mergeState=function(inc){ const r=_ms.apply(this,arguments); try{ merge18(inc&&inc.m18) }catch(e){ console.error("[v18]",e) } return r };
 
@@ -82,13 +82,44 @@ function poolOf(src){ return PL[POOLV[src]||"n3"]||[] }
 V.pool=poolOf;
 const RECENT=[];
 function remember(k){ RECENT.push(k); if(RECENT.length>40) RECENT.shift() }
+/* v24: HỌC THEO ĐIỂM YẾU — dùng chung cho mọi trò chơi lấy câu từ ngân hàng này (Phiêu lưu, Tháp bài, Rừng linh thú).
+   Từ: chấm "độ cần ôn" = sai trong game (wk, càng nhiều lần càng nặng) + đến hạn ôn trong sổ (ws) + số lần quên ở phần luyện chính (ws.x) + từ còn mới.
+   62% câu bốc theo độ cần ôn, 38% bốc ngẫu nhiên trong các từ thông dụng để vẫn gặp từ mới.
+   Dạng câu: dạng nào bạn đúng thấp (ở phần luyện chính 60 ngày + 30 câu gần nhất trong game) được ra nhiều hơn, tối đa ×1.8.
+   Ngữ pháp: 30% mẫu bạn hay sai, 30% mẫu của tuần đang học, còn lại ngẫu nhiên. */
+function needW(x,ws,wk){ let w=0; const c=wk[x.w]; if(c) w+=1.5+Math.min(3,c.n||1)*.8; const s=ws[x.w]; if(s){ if(s.d<=TODAY&&s.b<7) w+=1.6; if(s.x) w+=Math.min(3,s.x)*.7; if(s.b<4) w+=.5 } return w }
 function pickWord(src,filter){
   const pool=poolOf(src).filter(x=>!RECENT.includes(x.w)&&(!filter||filter(x))); if(!pool.length) return pick(poolOf(src));
-  const ws=S.ws||{}, wk=M().wk, r=Math.random();
-  if(r<0.22){ const a=pool.filter(x=>wk[x.w]); if(a.length) return pick(a) }
-  if(r<0.5){ const a=pool.filter(x=>{ const s=ws[x.w]; return s&&s.b<7&&s.d<=TODAY }); if(a.length) return pick(a) }
-  if(r<0.62){ const a=pool.filter(x=>{ const s=ws[x.w]; return s&&s.b<4 }); if(a.length) return pick(a) }
+  const ws=S.ws||{}, wk=M().wk||{};
+  if(Math.random()<0.62){ let tot=0; const sc=[]; for(const x of pool){ const w=needW(x,ws,wk); if(w>0){ sc.push([x,w]); tot+=w } }
+    if(sc.length){ let r=Math.random()*tot; for(const [x,w] of sc){ r-=w; if(r<=0) return x } return sc[sc.length-1][0] } }
   return pick(pool.slice(0,Math.min(pool.length,src==="n3"?1800:700))) }
+const WEAK={t:0,kind:{},gram:new Set(),week:new Set(),nW:0,W:0};
+const KIND_VI={mean:"Nghĩa của từ",word:"Chọn từ theo nghĩa",listen:"Nghe",read:"Đọc kanji",hv:"Âm Hán Việt",cloze:"Điền từ vào câu",part:"Trợ từ",gmean:"Nghĩa ngữ pháp",gpat:"Chọn mẫu ngữ pháp",gcloze:"Điền ngữ pháp",order:"Sắp xếp câu"};
+function weakRefresh(force){ if(!force&&WEAK.t&&Date.now()-WEAK.t<60000) return WEAK; WEAK.t=PL.ready?Date.now():0;
+  const SECK={kanji:["read"],hyouki:["word","hv"],bunmyaku:["cloze","mean"],iikae:["mean","word"],youhou:["cloze"],bunpou:["gcloze","gmean","gpat","part"],chokai:["listen"]};
+  const acc={}; const add=(k,ok)=>{ const a=acc[k]||(acc[k]={n:0,ok:0}); a.n++; if(ok) a.ok++ };
+  const log=safe(()=>typeof answerLog==="function"?answerLog(60):[],[])||[]; const BI=safe(()=>BY_ID,{})||{};
+  log.forEach(x=>{ const q=BI[x.id]; if(q) (SECK[q.sec]||[]).forEach(k=>add(k,x.ok)) });
+  Object.entries(M().qk||{}).forEach(([k,str])=>{ for(const ch of String(str)) add(k,ch==="1") });
+  WEAK.kind={}; Object.entries(acc).forEach(([k,a])=>{ if(a.n>=5) WEAK.kind[k]={p:a.ok/a.n,n:a.n} });
+  const core=t=>String(t||"").replace(/<[^>]*>/g,"").replace(/[〜～~\s（）()]/g,""); const W=safe(()=>typeof CUR_WEEK==="number"?CUR_WEEK:0,0); WEAK.W=W;
+  const wkT=new Set(), badT=new Set(); Object.values(BI).forEach(q=>{ if(q&&q.sec==="bunpou"&&q.tag&&q.wk>=W-1&&q.wk<=W) wkT.add(core(q.tag)) });
+  log.forEach(x=>{ const q=BI[x.id]; if(q&&!x.ok&&q.sec==="bunpou"&&q.tag) badT.add(core(q.tag)) });
+  const G=PL.g||[]; const hit=(g,set)=>{ const c=core(g.t).split(/[\/／・、]/)[0]; if(c.length<2) return false; for(const t of set){ if(t.length>=2&&(t.includes(c)||c.includes(t))) return true } return false };
+  const wk=M().wk||{}; WEAK.week=new Set(G.filter(g=>hit(g,wkT)).map(g=>g.i)); WEAK.gram=new Set(G.filter(g=>hit(g,badT)||wk["g:"+g.i]).map(g=>g.i));
+  const ws=S.ws||{}; let n=0; ["n5","n4","n3"].forEach(k=>(PL[k]||[]).forEach(x=>{ if(needW(x,ws,wk)>=1.5) n++ })); WEAK.nW=n;
+  return WEAK }
+function adaptKinds(kinds){ const W=weakRefresh(); const L=typeof kinds[0]==="string"?kinds.map(k=>[k,1]):kinds;
+  return L.map(([k,w])=>{ const a=W.kind[k]; if(!a) return [k,w]; return [k,w*Math.max(.7,Math.min(1.8,1+1.5*(.8-a.p)))] }) }
+function gPick(G){ const W=weakRefresh(), wk=M().wk||{}, r=Math.random();
+  if(r<.3){ const a=G.filter(g=>W.gram.has(g.i)||wk["g:"+g.i]); if(a.length) return pick(a) }
+  if(r<.6){ const a=G.filter(g=>W.week.has(g.i)); if(a.length) return pick(a) }
+  return pick(G) }
+function weakNote(){ const W=weakRefresh(); const ks=Object.entries(W.kind).filter(([k,a])=>a.p<.75&&KIND_VI[k]).sort((a,b)=>a[1].p-b[1].p).slice(0,2);
+  const t=[]; if(W.nW) t.push(`<b>${W.nW}</b> từ bạn hay sai / đến hạn ôn`); if(ks.length) t.push("dạng còn yếu: "+ks.map(([k,a])=>`<b>${KIND_VI[k]}</b> ${Math.round(a.p*100)}%`).join(", ")); if(W.week.size) t.push(`<b>${W.week.size}</b> mẫu ngữ pháp tuần ${W.W}`); if(W.gram.size) t.push(`<b>${W.gram.size}</b> mẫu ngữ pháp hay sai`);
+  return t.length?`<div class="v18-weak">🎯 Câu hỏi trong game đang ưu tiên: ${t.join(" · ")}.</div>`:`<div class="v18-weak">🎯 Câu hỏi trong game sẽ tự ưu tiên từ bạn hay sai, từ đến hạn ôn và dạng bài bạn còn yếu.</div>` }
+V.weak=weakRefresh; V.weakNote=weakNote;
 function distract(list,ans,n,key){ const out=[ans], seen=new Set([key(ans)]); for(const x of shuf(list)){ if(out.length>n) break; const k=key(x); if(!k||seen.has(k)) continue; seen.add(k); out.push(x) } return out }
 const KANA_V={"か":"が","き":"ぎ","く":"ぐ","け":"げ","こ":"ご","さ":"ざ","し":"じ","す":"ず","せ":"ぜ","そ":"ぞ","た":"だ","ち":"ぢ","て":"で","と":"ど","は":"ば","ひ":"び","ふ":"ぶ","へ":"べ","ほ":"ぼ"};
 const KANA_R={}; Object.entries(KANA_V).forEach(([a,b])=>KANA_R[b]=a);
@@ -150,11 +181,11 @@ function makeQ(kind,src){
     }
     if(kind==="gmean"||kind==="gpat"||kind==="gcloze"){
       const G=PL.g||[]; if(G.length<8) return null;
-      if(kind==="gcloze"){ for(let k=0;k<15;k++){ const g=pick(G), c=gCore(g.t); if(!c||c.length<2) continue; const e=(g.ex||[]).find(x=>x[0].includes(c)); if(!e) continue;
+      if(kind==="gcloze"){ for(let k=0;k<15;k++){ const g=gPick(G), c=gCore(g.t); if(!c||c.length<2) continue; const e=(g.ex||[]).find(x=>x[0].includes(c)); if(!e) continue;
           const ch=distract(G.filter(y=>{ const yc=gCore(y.t); return yc&&yc!==c&&!e[0].includes(yc) }),g,3,y=>gCore(y.t)); if(ch.length<4) continue; const o=shuf(ch);
           return {kind,label:KIND_LABEL.gcloze,prompt:`<div class="v18-qsen jp">${esc(e[0]).replace(esc(c),'<span class="v18-blank">＿＿＿</span>')}</div><div class="v18-hint" data-v18="hint">Bấm để xem bản dịch<span hidden>${esc(e[1])}</span></div>`,opts:o.map(y=>`<span class="jp">${esc(gCore(y.t))}</span>`),ans:o.indexOf(g),key:"g:"+g.i,info:`<b class="jp">${esc(g.t)}</b> · ${esc(g.vi)}<div class="jp small">${esc(e[0])}</div><div class="small">${esc(e[1])}</div>`,say:e[0],extra:5} }
         kind="gmean" }
-      const g=pick(G); const ch=distract(G,g,3,y=>kind==="gmean"?short(y.vi,40):y.t); if(ch.length<4) return null; const o=shuf(ch);
+      const g=gPick(G); const ch=distract(G,g,3,y=>kind==="gmean"?short(y.vi,40):y.t); if(ch.length<4) return null; const o=shuf(ch);
       if(kind==="gmean") return {kind,label:KIND_LABEL.gmean,prompt:`<div class="v18-qw jp sm">${esc(g.t)}</div>`,opts:o.map(y=>esc(short(y.vi,40))),ans:o.indexOf(g),key:"g:"+g.i,info:`<b class="jp">${esc(g.t)}</b> · ${esc(g.vi)}${g.ex&&g.ex[0]?`<div class="jp small">${esc(g.ex[0][0])}</div><div class="small">${esc(g.ex[0][1])}</div>`:""}`,extra:3};
       return {kind,label:KIND_LABEL.gpat,prompt:`<div class="v18-qv">${esc(short(g.vi,60))}</div>`,opts:o.map(y=>`<span class="jp">${esc(y.t)}</span>`),ans:o.indexOf(g),key:"g:"+g.i,info:`<b class="jp">${esc(g.t)}</b> · ${esc(g.vi)}${g.ex&&g.ex[0]?`<div class="jp small">${esc(g.ex[0][0])}</div>`:""}`,extra:3};
     }
@@ -165,11 +196,12 @@ function makeQ(kind,src){
     }
   }catch(e){ console.error("[v18] q",kind,e) }
   return null }
-function makeQAny(kinds,src){ for(let i=0;i<8;i++){ const k=Array.isArray(kinds)?weighted(kinds):kinds; const q=makeQ(k,src); if(q) return q } return makeQ("mean",src)||makeQ("mean","n5") }
+function makeQAny(kinds,src){ const ak=Array.isArray(kinds)&&kinds.length?safe(()=>adaptKinds(kinds),kinds):kinds; for(let i=0;i<8;i++){ const k=Array.isArray(ak)?weighted(ak):ak; const q=makeQ(k,src); if(q) return q } return makeQ("mean",src)||makeQ("mean","n5") }
 function weighted(list){ if(typeof list[0]==="string") return pick(list); const tot=list.reduce((a,x)=>a+x[1],0); let r=Math.random()*tot; for(const x of list){ r-=x[1]; if(r<=0) return x[0] } return list[0][0] }
 V.makeQ=makeQ; V.makeQAny=makeQAny;
 /* ghi nhận kết quả với ô nhớ từ vựng của sổ */
 function gradeQ(q,ok){
+  if(q&&q.kind){ const mm=M(); if(!mm.qk||typeof mm.qk!=="object") mm.qk={}; mm.qk[q.kind]=(String(mm.qk[q.kind]||"")+(ok?"1":"0")).slice(-30) }
   if(!q||!q.key) return; const m=M(); const k=q.key;
   if(!ok){ const c=m.wk[k]||{n:0}; c.n=(c.n||0)+1; c.ok=0; c.t=Date.now(); m.wk[k]=c } else if(m.wk[k]){ const c=m.wk[k]; c.ok=(c.ok||0)+1; c.t=Date.now(); if(c.ok>=2) delete m.wk[k] }
   if(k.startsWith("g:")) return;
@@ -210,7 +242,7 @@ ACT.hint=b=>{ const s=b.querySelector("span"); if(s){ b.innerHTML=esc(s.textCont
 function dailyEnergy(){ const g=M(); if(g.enDay===TODAY) return; const all=safe(()=>misProgress(misToday()).all,false); if(!all) return; g.enDay=TODAY; g.en=Math.min(10,(g.en||0)+5); dirty(); setTimeout(()=>toast("Xong nhiệm vụ hôm nay: +5 ⚡ năng lượng dự trữ"),300) }
 /* ---------- sảnh: chọn trò chơi ---------- */
 SCREENS.hub=function(m){ title("Trò chơi học tiếng Nhật"); dailyEnergy(); const g=M(); const r=g.g2.run;
-  m.innerHTML=`<div class="v18-wrap"><p class="v18-lead">Hai trò chơi dùng đúng từ vựng, chữ Hán, câu và ngữ pháp trong sổ. Từ bạn chọn sai sẽ quay lại ở trận sau, và từ đến hạn ôn được ưu tiên.</p>
+  m.innerHTML=`<div class="v18-wrap"><p class="v18-lead">Các trò chơi dùng đúng từ vựng, chữ Hán, câu và ngữ pháp trong sổ. Từ bạn chọn sai sẽ quay lại ở trận sau, và từ đến hạn ôn được ưu tiên.</p>${safe(()=>weakNote(),"")}
   <div class="v18-games">
     <button type="button" class="v18-gcard g1" data-v18="g1"><div class="v18-gart">${A.bg("forest")}<div class="v18-gh">${A.hero(g.cls||"knight",{wt:g.eq.w,at:g.eq.a,el:g.el||"earth"})}</div><div class="v18-gm">${A.mon("slime")}</div></div>
       <div class="v18-gtx"><div class="jp v18-gjp">言葉の冒険</div><h3>Phiêu lưu đánh quái</h3><p>Trả lời đúng để chém quái, tích năng lượng dùng kỹ năng và hồi máu. 7 vùng đất, 42 chặng, boss, quái đồng hành, tháp vô tận và đấu trường đối kháng.</p>
