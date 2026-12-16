@@ -171,6 +171,17 @@ function famOf(ph,ch){ const PH=safe(()=>KX.PH,[])||[]; const f=PH.find(x=>x.c==
   if(!ks.length){ const B=KXBY()||{}; for(const k in B){ const e=B[k]; if(k!==ch&&e.lv>=2&&(e.p||[]).some(p=>p[0]===ph&&(p[2]&2))) ks.push(k); if(ks.length>=8) break } }
   return ks.filter(k=>k!==ch).slice(0,7) }
 function sndFig(ph,ch){ const e=kx(ch)||{}, h=kx(ph)||{}; return `<figure class="k25f snd"><span class="k25c snd"><b class="jp">${esc(ph)}</b><i>🔊</i></span><figcaption><b class="jp">${esc(ph)}</b> chỉ âm: <span class="jp">${esc((e.on||[])[0]||"")}</span>${h.hv?` · HV ${esc(h.hv)}`:""}</figcaption></figure>` }
+/* v28: lời giải thích "vì sao viết thế" (data/v28-why.js) → chữ tượng hình có sẵn (ORIG) → tự ghép từ cấu tạo */
+const WHYD=()=>window.KJWHY||{};
+function why(ch){ ensureKX(); const e=kx(ch); if(!e&&!ORIG[ch]&&!WHYD()[ch]) return null; const T=typeOf(e); const ty=TYP[T.b]; const ps=partsOf(ch);
+  const badge=ty?`<span class="k25tb ${T.b}"><b class="jp">${ty[0]}</b> ${ty[1]}</span>`:""; let text="", full=1;
+  if(WHYD()[ch]) text=esc(WHYD()[ch]);
+  else if(ORIG[ch]) text=`Người xưa vẽ ${esc(ORIG[ch])}, rồi giản lược dần thành nét chữ.`;
+  else { full=0; const ph=T.b==="ht"?ps.find(p=>p[2]&2):null;
+    if(ph){ const sem=ps.find(p=>p!==ph&&(p[2]&1))||ps.find(p=>p!==ph); text=`${sem?`${esc(sem[0])} «${esc(label(sem[0],sem))}» chỉ nghĩa, `:""}${esc(ph[0])} ghi âm${e&&(e.on||[])[0]?` (${esc(e.on[0])})`:""}.` }
+    else if(ps.length) text=`Ghép từ ${ps.map(p=>`${esc(p[0])} «${esc(label(p[0],p))}»`).join(" ＋ ")}.`;
+    else return null }
+  return {badge,text,full} }
 function card(ch){ ensureKX(); const e=kx(ch); const hv=e&&e.hv||"", vi=e?shortTx(e.vi):""; const T=typeOf(e); const ty=TYP[T.b];
   const res=`<figure class="k25f res"><span class="k25big jp">${esc(ch)}</span><figcaption><b>${esc(hv)}</b> ${esc(vi)}</figcaption></figure>`;
   const head=(ty||T.qt)?`<div class="k25ty">${ty?`<span class="k25tb ${T.b}"><b class="jp">${ty[0]}</b> ${ty[1]}</span><small>${ty[2]}</small>`:""}${T.qt?`<span class="k25tb qt"><b class="jp">国字</b> chữ người Nhật tự tạo</span>`:""}</div>`:"";
@@ -186,6 +197,7 @@ function card(ch){ ensureKX(); const e=kx(ch); const hv=e&&e.hv||"", vi=e?shortT
     form=ORIG[ch]?`Người xưa vẽ: ${esc(ORIG[ch])}.`:T.b==="hy"||T.qt?`Ghép nghĩa: ${ps.map(p=>`${esc(p[0])} ${esc(label(p[0],p))}`).join(" + ")} → <b>${esc(ch)} ${esc(hv)}</b>${vi?`: ${esc(vi)}`:""}.`:`${ps.map(p=>`${esc(p[0])} ${esc(label(p[0],p))}`).join(" + ")} → <b>${esc(ch)} ${esc(hv)}</b>${vi?`: ${esc(vi)}`:""}.` }
   else if(mainKey(ch)){ eq=`${fig(ch,null,1)}${res}` } else return "";
   if(!ORIG[ch]&&(T.b==="th"||T.b==="cs"||T.b==="gt")&&e&&e.o) form+=` <span class="k25en">Nguồn gốc (tiếng Anh): ${esc(enOrig(e.o))}</span>`;
+  if(WHYD()[ch]) form=`<b>Vì sao viết thế:</b> ${esc(WHYD()[ch])}`;
   const st=story(ch);
   return `<div class="k25">${head}<div class="k25eq">${eq}</div><p class="k25s">🧩 ${form}</p>${extra}${st?`<p class="k25s st">💭 ${T.b==="ht"?"<b>Mẹo nhớ</b> (do người học đặt, không phải nguồn gốc): ":"<b>Câu chuyện nhớ:</b> "}${esc(st)}</p>`:""}</div>` }
 document.addEventListener("click",ev=>{ const b=ev.target.closest("[data-k25k]"); if(b) safe(()=>kxOpen(b.dataset.k25k)) });
@@ -227,5 +239,5 @@ details.k25d{margin-top:6px}details.k25d summary{cursor:pointer;font-size:13px}
 .k25fam{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0 0;font-size:12.5px}.k25fc{display:inline-flex;flex-direction:column;align-items:center;padding:2px 7px;border-radius:8px;border:1px solid rgba(120,120,160,.35);background:transparent;color:inherit;font:inherit;cursor:pointer}.k25fc b{font-size:17px}.k25fc small{font-size:10px;opacity:.8}
 .k25en{display:block;opacity:.7;font-size:12px;margin-top:2px}details.k25lt{margin-top:8px;font-size:13px}details.k25lt summary{cursor:pointer}details.k25lt ul{margin:6px 0;padding-left:18px}`;
 document.head.appendChild(css);
-window.KJART={icon,mini,word,card,has,mainKey,emojiOK,story,lib:I};
+window.KJART={icon,mini,word,card,why,has,mainKey,emojiOK,story,lib:I};
 })();

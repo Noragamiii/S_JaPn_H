@@ -29,7 +29,12 @@ function picData(){ if(P.w) return P; P.w=new Map(); P.g=new Map(); P.k=new Map(
   String(D.K||"").split("\n").forEach(l=>{ if(!l) return; const ch=[...l][0]; let e=l.slice(ch.length); const rad=e.endsWith("*"); if(rad) e=e.slice(0,-1); if(e) P.k.set(ch,{e,rad}) });
   return P }
 const GRP={0:"Cảm xúc",1:"Người & cơ thể",3:"Động vật & thiên nhiên",4:"Đồ ăn",5:"Nơi chốn & đi lại",6:"Hoạt động & lễ hội",7:"Đồ vật",8:"Ký hiệu & ý niệm"};
-function kjPics(w){ picData(); return [...String(w)].filter(isKj).map(c=>({c,e:(P.k.get(c)||{}).e||"",hv:safe(()=>KX.BY[c].hv,"")})) }
+/* v28: hình theo NGHĨA của từng chữ Hán (không phải theo bộ phận cấu tạo) — bảng bổ sung cho những chữ mà dữ liệu cũ chỉ có hình của bộ thủ */
+const KMSRC="立🧍外🌳何❓毎🔂週7️⃣同👯事📋自🤳民👥発🚀業💼回🔄場🏟️開🔓代⏳動🏃京🏯理🧠体💪主👑題📝意💭度🌡️区🗺️県🏞️進➡️産🤰教🏫元🥚考🤔集🧲別✂️物📦所📍私🙋運🚚住🏠町🏘️料🧂止🛑説🗣️転🔃究🔬声📢質💎族👪験🧪英🏅去👋味👅室🛏️館🏨顔😀習✍️曜🗓️堂⛪勉📚漢🀄政🏛️議💬連🔗部🧩内📥相🤝関🛂全💯表🌝経🛤️最🥇現🌅化🦋約💍法⚖️性🚻制🚦治🤴期📅加➕続⏭️初🐣権✊報📰原🌾共👫解🔑資💰向↗️際⏰勝🏆告📣認✅在📌件📁任🏋️求🤲次🔜論🗯️官👮増📈係🕴️感💓示👉変🔀打👊直📏両✌️式🎎容🏺必❗演🎭争⚔️談🗨️能🦸流🌊格🎖️疑🤨放🕊️状📄職👷供🎁役🎬構🏗️付🏷️由🗝️難😖収🧺断⛔違❌番🔢規📜術🛠️害⚠️配📬育🍼訪🔔残🥡念🧘労⛏️例📑然✔️限🔒追🐕商🛒伝📨形🔷落🍂退🔙渡🌉失💔差➖末🔚若🧒命💗福🍀望🔭非🙅察🕵️段📶横↔️様💃港⚓識🔎達🎯良👍程🎚️突💥科📗積🧱処🗑️否👎師🎓登🧗易🍰殺🗡️号#️⃣破🔨除🧹完☑️降⬇️責😤捕🕸️迎🙌具🧰辞📖富🤑彼👦未⏸️適👌込🈵類🗂️余🍕返↩️宿🛌頼🙏許🆗抜🦷留🧷罪⛓️努💦精✨散🌬️浮🎈絶🚫倒🎳等⚖️曲➰勤👔居🏡雑🧶招💌困😥更🆕刻🗿抱🤗犯🚓願🌠越🏔️欲🤤列🚃探🔍逃💨迷🌀折⤵️暮🌇晴🌞到🏁盗🚨吸🚬御🎮吹🎺誤❎慣👟昔🕰️貧📉祖👴皆👐才🌟偶🎲偉🗻幾❔不✖️互🔁義🎗️防🛡️型📐効🎯講🎤改♻️革👜技🤹離👋敬🙇掲📌公🏛️故🧐順⛵態📸製🏭整🗄️炭⚫鉄🔩統🎛️比⚖️囲⭕混🥣柱🏛️移🚚皮🍌膚🧴身🧍臣🙇専🎯径📐預🏦固🧊素🧪根🥕延⏩詰🥫溶🍦蒸♨️極🔝惑😵宛✉️瞬⚡響🔔拡🔍歓🎉管🚿貴💎希🌈競🏇漁🎣距📏憲📜障🚧源⛲導🧭締🎀宗🛐充🔋縮🗜️序1️⃣条📃功🏅造🔨党🚩葬⚰️尊🙏担🏋️刊📰査🔎提🤲偽🎭率💹幅↔️較⚖️久♾️評⭐貿🚢募📢翻🥞令📯模🖨️勇🦁量⚖️辺🔲坂⛰️販🏪隅📐域🗺️央🎯網🕸️免🆓片🧩庫🗄️渋🍵滞🚥踏👣痢🚽症🤒匂👃臭🤢肌🧴裸🛀児👶胃🥘肩🤷尻🍑胸💓委🤝籍📇個☝️司🎙️氏👤戚👪総🧮領🏰独🐺仲👫齢🎂孫🧒歴📜括📎弧🌈典📚詞🔤詩🖋️遣📤奨👏税💸賃💵枝🌿湿💧陸🏕️泥🐗避↪️災🌋湾🏖️臨🚨香🌷襟👔袖👕井🚰栄🏆養🥗麦🍞蛍🌟巾🧣盆🍽️器🥣掃🧹布🧵諦🏳️暖🧤編🧶慌😱裏🌚溺🆘傾↘️崩🏚️削✏️腰🕺超⏫捜🕵️誘🍬敷🧺縛🔗勧💁滑⛸️染🎨潰🍅照🔦殴👊握✊載📥挟🥪腫🤕繰🔁張🎪拭🧻膨🎈振📳譲🤲酔🍺汚🐷厳😠悔😣詳📋珍🦄異👽般🌍穏🕊️頑🐂盛🎆鮮🐟乏🕳️則📏秀🥇豊🍇第🔢接🔌召🛎️慮💭";
+const KM=(()=>{ const m=new Map(); let k=""; for(const c of KMSRC){ if(/[\u4e00-\u9fff]/.test(c)){ k=c; m.set(k,"") } else if(k) m.set(k,m.get(k)+c) } return m })();
+function kjEmo(c){ picData(); const o=KM.get(c); if(o&&eok(o)) return o; const x=P.k.get(c); return x&&x.e&&!x.rad&&eok(x.e)?x.e:"" }
+function kjShort(v){ v=String(v||"").split(/[;；]/)[0].trim(); if(v.length>24) v=v.split(",")[0].trim(); return v }
+function kjPics(w){ picData(); return [...new Set([...String(w)].filter(c=>isKj(c)&&c!=="々"))].map(c=>({c,e:kjEmo(c)||(P.k.get(c)||{}).e||"",me:kjEmo(c),hv:String(safe(()=>KX.BY[c].hv,"")||"").split(",")[0].trim(),vi:kjShort(safe(()=>KX.BY[c].vi,""))})) }
 /* danh sách hình có thể dùng cho một từ (hình đầu tiên là mặc định) */
 function cands(w){ picData(); const out=[]; const add=e=>{ e=String(e||"").trim(); if(e&&!out.includes(e)) out.push(e) };
   add(P.w.get(w)); const kp=kjPics(w).filter(x=>x.e); if(kp.length>1) add(kp.slice(0,3).map(x=>x.e).join("")); kp.forEach(x=>add(x.e));
@@ -38,26 +43,59 @@ function cands(w){ picData(); const out=[]; const add=e=>{ e=String(e||"").trim(
 const KA=()=>window.KJART; const eok=e=>{ const k=KA(); return !k||k.emojiOK(e) };
 function pic(w){ const m=M().pic[w]; if(m&&m.img&&myImg(w)) return {img:myImg(w),src:"img"}; if(m&&m.e&&eok(m.e)) return {e:m.e,src:"mine"};
   picData(); const we=P.w.get(w); if(we&&eok(we)) return {e:we,src:"word"};
+  const kp=kjPics(w); if(kp.length&&kp.length<=3&&kp.every(x=>x.me)) return {e:kp.map(x=>x.me).join(""),src:"kanji"};
   const art=safe(()=>KA()?KA().word(w):"",""); if(art) return {svg:art,src:"art"};
   const c=cands(w).filter(eok); if(!c.length) return null; return {e:c[0],src:P.w.has(w)?"word":"kanji"} }
 const GS=safe(()=>new Intl.Segmenter("vi",{granularity:"grapheme"}),null);
 const glen=e=>GS?[...GS.segment(e)].length:[...e].length;
 function picHTML(w,cls){ const p=pic(w); if(!p) return ""; return p.img?`<img class="m20-img ${cls||""}" src="${p.img}" alt="">`:p.svg?`<span class="m20-e m20-svg ${cls||""}" aria-hidden="true">${p.svg}</span>`:`<span class="m20-e ${cls||""} g${Math.min(3,glen(p.e))}" aria-hidden="true">${H(p.e)}</span>` }
-window.V20VOC={pic,picHTML,cands};
+window.V20VOC={pic,picHTML,cands,kjEmo};
+{ const st=document.createElement("style"); st.id="m26css"; st.textContent=`.m20-pic.m26{display:block}
+.m26-eq{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px}.m26-rw{display:flex;align-items:stretch;gap:8px}.m26-eq em{font-style:normal;align-self:center;font-size:22px;font-weight:800;color:color-mix(in srgb,var(--ink) 45%,transparent)}
+.m26-kc{flex:0 1 auto;min-width:86px;max-width:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 10px 8px;border-radius:16px;background:var(--sheet,#fff);border:1px solid var(--line,rgba(0,0,0,.1));box-shadow:0 2px 0 rgba(0,0,0,.06);text-align:center}
+.m26-im{font-size:46px;line-height:1.1;height:54px;display:grid;place-items:center}.m26-im svg{width:50px;height:50px}.m26-im img{width:54px;height:54px;border-radius:12px;object-fit:cover}
+.m26-im.m26-cmp{opacity:.9}.m26-kb{font-size:40px;font-weight:700}
+.m26-tx{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;justify-content:center}.m26-tx b{font-size:26px;line-height:1.1}
+.m26-hv{font-size:11.5px;font-weight:800;letter-spacing:.04em;color:var(--accent,#2b8a3e)}
+.m26-vi{font-size:14px;font-weight:700;line-height:1.3;color:var(--ink)}
+.m26-cp{font-size:11.5px;line-height:1.3;color:color-mix(in srgb,var(--ink) 62%,transparent)}
+.m26-res{background:color-mix(in srgb,var(--accent,#2b8a3e) 12%,var(--sheet,#fff));border-color:color-mix(in srgb,var(--accent,#2b8a3e) 45%,transparent);max-width:200px}
+.m26-res .m26-tx b{font-size:28px}
+.m26-tip{margin:10px 0 2px!important;font-size:14.5px;line-height:1.5}
+.m26-why{margin:10px 0 6px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,transparent);border:1px dashed color-mix(in srgb,var(--ink) 22%,transparent)}
+.m26-wh{font-weight:800;font-size:14px;margin-bottom:6px}
+.m26-wr{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.55;padding:5px 0}.m26-wr+.m26-wr{border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+.m26-wr>b{flex:none;font-size:30px;line-height:1.05;width:36px;text-align:center}.m26-wr .k25tb{font-size:11.5px;margin-right:2px;white-space:nowrap}
+@media (max-width:520px){.m26-kc{min-width:88px;padding:8px}.m26-im{font-size:38px;height:46px}.m26-tx b{font-size:22px}}`; document.head.appendChild(st) }
 
 /* ================= khung hình trong thẻ nhớ ================= */
-function picPanel(w){ const p=pic(w); const kp=kjPics(w); const m=M().pic[w];
-  return `<div class="m20-pic"><div class="m20-tile">${p?(p.img?`<img src="${p.img}" alt="Ảnh của bạn cho ${H(w)}">`:p.svg?p.svg:`<span>${H(p.e)}</span>`):`<span class="m20-none">？</span>`}</div>
-    <div class="m20-pt">${kp.length?`<div class="m20-kj">${kp.map(x=>`<span class="m20-kc" title="${H(x.hv)}">${(()=>{ const mi=safe(()=>KA()?KA().mini(x.c):"",""); return mi?`<i>${mi}</i>`:x.e&&eok(x.e)?`<i>${H(x.e)}</i>`:"" })()}<b class="jp">${H(x.c)}</b><small>${H(x.hv)}</small></span>`).join('<em>＋</em>')}</div>${KA()?`<details class="k25d"><summary>🧩 Hình gợi nhớ từng chữ Hán (cách ghép chữ)</summary>${kp.map(x=>safe(()=>KA().card(x.c),"")).join("")}</details>`:""}`:""}
-    <p class="small muted">${p?(p.src==="art"?"Hình tự vẽ theo cấu tạo từng chữ Hán (mở 🧩 để xem cách ghép). ":p.src==="kanji"?"Hình ghép từ hình của từng chữ Hán. ":p.src==="mine"||p.src==="img"?"Hình do bạn chọn. ":"")+"Nhìn hình, đọc to từ ba lần, rồi che nghĩa và thử nhớ lại.":"Từ này chưa có hình gợi ý. Chọn một emoji hoặc dùng ảnh của bạn: hình tự chọn nhớ lâu nhất."}</p>
-    <div class="m20-acts"><button type="button" class="btn ghost small" data-m20="next">🎲 Đổi hình</button><button type="button" class="btn ghost small" data-m20="type">✏️ Gõ emoji</button><label class="btn ghost small m20-up">📷 Ảnh của bạn<input type="file" accept="image/*" data-m20="file" hidden></label>${m?`<button type="button" class="btn ghost small" data-m20="reset">↺ Hình mặc định</button>`:""}</div></div></div>` }
-function paintMemo(box){ const w=box.dataset.w; if(!w) return; const old=$(".m20-pic",box); const html=picPanel(w);
+function kjCard(x){ const mi=x.me?"":safe(()=>KA()?KA().mini(x.c):"",""); const e=safe(()=>KX.BY[x.c],null);
+  const parts=!x.me&&e&&e.p?e.p.slice(0,2).map(q=>`<span class="jp">${H(q[0])}</span> ${H(String(q[1]||"").split("—").pop().trim())}`).join(" ＋ "):"";
+  return `<div class="m26-kc"><div class="m26-im${x.me?"":" m26-cmp"}" aria-hidden="true">${x.me?H(x.me):mi||`<span class="jp m26-kb">${H(x.c)}</span>`}</div><div class="m26-tx"><b class="jp">${H(x.c)}</b><small class="m26-hv">${H(x.hv)}</small></div><div class="m26-vi">${H(x.vi||"")}</div>${parts?`<div class="m26-cp">gồm ${parts}</div>`:""}</div>` }
+function picPanel(w,box){ const p=pic(w); const kp=kjPics(w); const m=M().pic[w];
+  const own=p&&(p.src==="img"||p.src==="mine"||p.src==="word"); const q=(sel)=>{ const el=box&&$(sel,box); return el?el.textContent.trim():"" };
+  const vi=q(".m17-vi"), hv=q(".m17-hv"); const vi1=kjShort(vi).slice(0,46); const lowHv=hv.toLowerCase();
+  const res=`<div class="m26-kc m26-res">${own?`<div class="m26-im" aria-hidden="true">${p.img?`<img src="${p.img}" alt="">`:H(p.e)}</div>`:""}<div class="m26-tx"><b class="jp">${H(w)}</b>${hv&&kp.length>1?`<small class="m26-hv">${H(hv)}</small>`:""}</div>${vi1&&!/^\(chưa/.test(vi1)?`<div class="m26-vi">${H(vi1)}</div>`:""}</div>`;
+  const eq=kp.length?`<div class="m26-eq">${kp.map(kjCard).join('<em>＋</em>')}<span class="m26-rw"><em>＝</em>${res}</span></div>`:(p?`<div class="m26-eq">${res}</div>`:"");
+  const named=kp.filter(x=>x.vi); const lab=x=>`${x.me?x.me+" ":""}«${H(x.vi)}»`;
+  const tip=named.length>=2?`💭 <b>Hình dung một cảnh</b> có ${named.slice(0,-1).map(lab).join(", ")} và ${lab(named[named.length-1])} ở cạnh nhau → đó là <b class="jp">${H(w)}</b>${vi1?`: «${H(vi1)}»`:""}.${lowHv&&vi.toLowerCase().includes(lowHv)?` Âm Hán Việt <b>${H(hv)}</b> chính là từ «${H(lowHv)}» trong tiếng Việt.`:""}`
+    :named.length===1?`💭 <b>Hình dung:</b> thấy chữ <b class="jp">${H(named[0].c)}</b> là nghĩ ngay đến ${lab(named[0])}${vi1?` → <b class="jp">${H(w)}</b> là «${H(vi1)}»`:""}.`
+    :p?"":"Từ này chưa có hình gợi ý. Chọn một emoji hoặc dùng ảnh của bạn: hình tự chọn nhớ lâu nhất.";
+  const whys=kp.map(x=>({c:x.c,y:safe(()=>KA().why(x.c),null)})).filter(x=>x.y&&x.y.text);
+  const whyH=whys.length?`<div class="m26-why"><div class="m26-wh">🏺 Vì sao người xưa viết chữ như thế?</div>${whys.map(x=>`<div class="m26-wr"><b class="jp">${H(x.c)}</b><div>${x.y.badge} ${x.y.text}</div></div>`).join("")}${whys.some(x=>!x.y.full)?`<div class="m26-cp">Chữ nào chưa có lời kể chi tiết thì tạm hiện cách ghép bộ phận.</div>`:""}</div>`:"";
+  return `<div class="m20-pic m26">${eq}
+    ${tip?`<p class="m26-tip">${tip}</p>`:""}${whyH}
+    <p class="small muted">Nhắm mắt 3 giây cho hình hiện ra, đọc to từ ba lần, rồi che nghĩa và thử nhớ lại.${own&&(p.src==="mine"||p.src==="img")?" Hình ở ô kết quả là hình bạn chọn.":""}</p>
+    ${kp.length&&KA()?`<details class="k25d"><summary>🧩 Xem hình từng bộ phận và họ chữ cùng âm</summary>${kp.map(x=>safe(()=>KA().card(x.c),"")).join("")}</details>`:""}
+    <div class="m20-acts"><button type="button" class="btn ghost small" data-m20="next">🎲 Đổi hình của từ</button><button type="button" class="btn ghost small" data-m20="type">✏️ Gõ emoji</button><label class="btn ghost small m20-up">📷 Ảnh của bạn<input type="file" accept="image/*" data-m20="file" hidden></label>${m?`<button type="button" class="btn ghost small" data-m20="reset">↺ Hình mặc định</button>`:""}</div></div>` }
+function paintMemo(box){ const w=box.dataset.w; if(!w) return; const old=$(".m20-pic",box); const html=picPanel(w,box);
   if(old) old.outerHTML=html; else { const h=$(".m17-head",box); if(h) h.insertAdjacentHTML("afterend",html); else box.insertAdjacentHTML("afterbegin",html) }
-  const p=pic(w); const big=$(".m17-big",box); if(big){ big.innerHTML=p?(p.img?`<img src="${p.img}" alt="">`:p.svg?p.svg:H(p.e)):"" } else if(p){ const h=$(".m17-head",box); if(h) h.insertAdjacentHTML("afterbegin",`<div class="m17-big" aria-hidden="true">${p.img?`<img src="${p.img}" alt="">`:p.svg?p.svg:H(p.e)}</div>`) } }
+  const p=pic(w); const own=p&&(p.src==="img"||p.src==="mine"||p.src==="word"); const big=$(".m17-big",box); const inner=own?(p.img?`<img src="${p.img}" alt="">`:H(p.e)):"";
+  if(big){ if(inner) big.innerHTML=inner; else big.remove() } else if(inner){ const h=$(".m17-head",box); if(h) h.insertAdjacentHTML("afterbegin",`<div class="m17-big" aria-hidden="true">${inner}</div>`) } }
 function setPic(w,v){ const m=M(); if(v) m.pic[w]=Object.assign({t:Date.now()},v); else delete m.pic[w]; dirty() }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-m20]"); if(!b) return; const a=b.dataset.m20; const box=b.closest(".m17-memo");
   if(box&&box.dataset.w){ const w=box.dataset.w;
-    if(a==="next"){ const c=cands(w).filter(eok); const cur=pic(w); if(cur&&cur.src==="art"&&c.length){ setPic(w,{e:c[0]}); paintMemo(box); return } if(!c.length){ safe(()=>toast("Từ này chưa có hình gợi ý — hãy gõ emoji hoặc dùng ảnh của bạn")); return } const i=cur&&cur.e?c.indexOf(cur.e):-1; const nx=c[(i+1)%c.length]; if(nx===c[0]) setPic(w,null); else setPic(w,{e:nx}); paintMemo(box); return }
+    if(a==="next"){ const c=cands(w).filter(eok); const cur=pic(w); if(cur&&(cur.src==="art"||cur.src==="kanji")&&c.length){ setPic(w,{e:c[0]}); paintMemo(box); return } if(!c.length){ safe(()=>toast("Từ này chưa có hình gợi ý — hãy gõ emoji hoặc dùng ảnh của bạn")); return } const i=cur&&cur.e?c.indexOf(cur.e):-1; const nx=c[(i+1)%c.length]; if(nx===c[0]) setPic(w,null); else setPic(w,{e:nx}); paintMemo(box); return }
     if(a==="type"){ const v=prompt("Gõ (hoặc dán) 1–3 emoji gợi cho bạn nhớ từ "+w+":",(pic(w)||{}).e||""); if(v==null) return; const t=v.trim().slice(0,16); setPic(w,t?{e:t}:null); paintMemo(box); return }
     if(a==="reset"){ setPic(w,null); safe(()=>localStorage.removeItem(IMGK(w))); paintMemo(box); return } }
   if(a==="open"){ e.preventDefault(); const w=b.dataset.w; LAST.scroll=safe(()=>$("#m20res").scrollTop,0); BACK=1; safe(()=>V17.memo(w)); return }
