@@ -51,7 +51,7 @@ const EMI=(()=>{ const m=new Map(); (D.EMK||[]).forEach(([e,ks])=>ks.split("|").
 const CLS=/^(cái|con|cây|quả|trái|sự|việc|chiếc|tờ|cuốn|quyển|món|bức|tấm|cơn|ngôi|hòn|bông|buổi|cuộc|nỗi|niềm|bài|một|các|những)\s+/;
 function emoOf(vi){ if(!vi) return ""; const alts=String(vi).toLowerCase().split(/[,;\/()（）·.]|\s-\s/).map(s=>s.trim()).filter(Boolean);
   for(const a of alts){ if(EMI.has(a)) return EMI.get(a); const b=a.replace(CLS,""); if(b!==a&&EMI.has(b)) return EMI.get(b) } return "" }
-function emo(w,vi){ if((D.EMX||[]).includes(w)) return ""; return (D.EMW&&D.EMW[w])||emoOf(vi) }
+function emo(w,vi){ if(window.HINH45) return HINH45.e(w); if((D.EMX||[]).includes(w)) return ""; return (D.EMW&&D.EMW[w])||emoOf(vi) }
 
 /* ================= dữ liệu mở rộng (bộ thẻ Anki) — nạp khi cần ================= */
 const X={p:null,p2:null,ready:false,r2:false,W:{},G:[]};
@@ -145,7 +145,7 @@ function memoModal(w){
       <div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0 2px">${o.lv?`<span class="chip">${esc(safe(()=>LVN[o.lv],"N"+o.lv)||"N"+o.lv)}</span>`:""}${srsLine(w)}</div>
       ${hk.length?`<div class="m17-sec"><div class="eyebrow">Mẹo nhớ</div>${hk.map(x=>`<div class="m17-hk">${x}</div>`).join("")}</div>`:""}
       ${o.kj.length&&KX.ready?`<div class="m17-sec"><div class="eyebrow">Từng chữ (bấm để xem bộ phận, cách viết)</div><div class="kjchips">${o.kj.map(k=>KX.BY[k.k]?kxChip(k.k):`<span class="chip plain jp">${esc(k.k)}</span>`).join("")}</div></div>`:""}
-      <div class="m17-sec"><div class="eyebrow">Hình</div><div class="m17-photo">${o.em?`<span class="small muted">Hình gợi ý: ${o.em} — nhắm mắt 3 giây và hình dung cảnh có “${esc(String(o.vi).split(/[,;]/)[0].toLowerCase())}”.</span> `:""}<button type="button" class="btn ghost small" data-m17="photo">🖼️ Tìm ảnh thật (cần mạng)</button></div></div>
+      <div class="m17-sec"><div class="eyebrow">Hình</div><div class="m17-photo"><button type="button" class="btn ghost small" data-m17="photo">🖼️ Tìm ảnh thật (cần mạng)</button></div></div>
       ${o.ex.length?`<div class="m17-sec"><div class="eyebrow">Trong câu</div>${o.ex.map(e=>exHTML17(e,w)).join("")}</div>`:""}
       ${sts.length?`<div class="m17-sec"><div class="eyebrow">Trong truyện ngắn</div><div class="row" style="gap:6px;flex-wrap:wrap">${sts.map(s=>`<button type="button" class="btn small" data-m17="story" data-id="${s.id}">${s.em} <span class="jp">${esc(s.t)}</span></button>`).join("")}</div></div>`:""}
       ${rel.length?`<div class="m17-sec"><div class="eyebrow">Họ từ cùng chữ</div><div class="m17-fam">${rel.slice(0,10).map(x=>{ const c=cardData(x); return `<button type="button" class="chip plain ${known(x)===2?"ok":""}" data-m17="memo" data-w="${esc(x)}"><span class="jp">${esc(x)}</span> · ${esc(String(meanOf(c)).split(/[,;]/)[0].slice(0,22))}</button>` }).join("")}</div></div>`:""}
@@ -420,6 +420,7 @@ function ffModal(){ const F=D.METHOD.ff; kxModal(`<div class="m17-guide"><div cl
 /* ================= popup từ vựng ================= */
 const P={el:null,t:null,w:null,hideT:null,last:Date.now()};
 function popPool(){
+  const hot=window.V37?V37.hotList().filter(w=>meanOf(cardData(w))):[]; if(hot.length>1&&Math.random()<.6) return hot; // v37: từ học hôm nay
   const ws=S.ws||{}; const E=Object.entries(ws).filter(([w])=>meanOf(cardData(w)));
   const hard=E.filter(([w,s])=>(s.x||0)>=1&&s.b<5).map(e=>e[0]), due=E.filter(([w,s])=>s.b<7&&s.d<=TODAY).map(e=>e[0]), lr=E.filter(([w,s])=>s.b<4).map(e=>e[0]);
   const r=Math.random(); let pool=r<.4?hard:r<.7?due:r<.9?lr:[]; if(!pool.length) pool=hard.concat(due,lr);

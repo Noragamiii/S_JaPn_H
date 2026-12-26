@@ -16,7 +16,7 @@ const M=()=>{ const m=safe(()=>window.V18&&V18.M(),null); if(!m) return MEM; if(
 const MEM={seen:[],best:{}};
 const dirty=()=>safe(()=>V18.dirty&&V18.dirty());
 const say=(w,r)=>safe(()=>{ if(typeof kxSay==="function") kxSay(w,r); else if(typeof lkSay==="function") lkSay(r||w); else { const u=new SpeechSynthesisUtterance(r||w); u.lang="ja-JP"; speechSynthesis.cancel(); speechSynthesis.speak(u) } });
-const hvOf=c=>safe(()=>typeof kxHvOf==="function"?kxHvOf(c):"","")||"";
+const hvOf=c=>safe(()=>typeof kxHvOf==="function"?kxHvOf(c):"","")||safe(()=>KT().hv(c),"")||"";
 const viOf=c=>{ const k=KT(); const g=k&&k.gl(c); if(g) return g; const v=safe(()=>typeof kxViOf==="function"?kxViOf(c):"",""); return safe(()=>typeof kxShort==="function"?kxShort(v,14):String(v||"").split(/[;,]/)[0],"") };
 
 /* ================= BÀI HỌC & TỪ GHÉP ================= */
@@ -132,6 +132,13 @@ const WD=[
 ];
 const BYW=new Map(WD.map(x=>[x[0],x]));
 
+/* ================= TRANH KỂ CHUYỆN (kiểu mới v31): ô TRANH to + ô CHỮ tô màu theo bộ phận ================= */
+const isV3=c=>{ const k=KT(); return !!(k&&k.isV3&&k.isV3(c)) };
+const isA3=c=>{ const k=KT(); return !!(k&&k.isAuto3&&safe(()=>k.isAuto3(c),false)) };
+function duo(c,o){ o=o||{}; const k=KT(); return `<div class="kjt-duo"><figure><button type="button" class="kjt-zb" data-kjt="zoom" title="Bấm để phóng to / thu nhỏ">${k.svg(c,{view:"pic"})}</button><figcaption>${o.cap1||"① Tranh kể chuyện"}</figcaption></figure><i class="kjt-arrow" aria-hidden="true">→</i><figure><div class="${o.cls||"kjt-kpic"}">${k.svg(c,{view:"kan"})}</div><figcaption>② Chữ — mỗi màu là một bộ phận</figcaption></figure></div>` }
+function eqRow(c){ const k=KT(); const L=safe(()=>k.legend(c),[]); if(!L.length) return "";
+  return `<div class="kjt-eq">${L.map(l=>`<span class="kjt-lgi" style="--c:${l.c}">${l.e?`<span class="kjt-eqe">${l.e}</span> `:""}${l.k?`<b class="jp">${esc(l.k)}</b> `:""}${esc(l.n)}</span>`).join("<i>+</i>")}<i>→</i><span class="kjt-eqr"><b class="jp">${esc(c)}</b> ${esc(hvOf(c))} · ${esc(viOf(c))}</span></div>` }
+
 /* ================= DẢI TRANH CỦA MỘT TỪ ================= */
 function tile(c,o){ o=o||{}; const k=KT(); const hv=hvOf(c), vi=viOf(c);
   const cap=o.bare?"":`<b>${esc(hv)}</b><small>${esc(vi)}</small>`;
@@ -141,7 +148,12 @@ function tile(c,o){ o=o||{}; const k=KT(); const hv=hvOf(c), vi=viOf(c);
   return `<span class="kjt-kana jp">${esc(c)}</span>` }
 function strip(w,o){ o=o||{}; const cs=[...String(w)]; let h="";
   cs.forEach((c,i)=>{ if(i&&isK(c)&&isK(cs[i-1])) h+=`<i class="kjt-plus">+</i>`; h+=tile(c,o) });
-  return `<div class="kjt-strip${o.sm?" kjt-sm":""}${o.lg?" kjt-lg2":""}">${h}</div>` }
+  return `<div class="kjt-strip${o.sm?" kjt-sm":""}${o.lg?" kjt-lg2":""}">${h}${o.after||""}</div>` }
+/* ô kết quả của từ: hình của cả từ (nếu sổ có) + nghĩa ngắn — để nhìn một dòng là thấy "tranh + tranh = nghĩa" */
+function resTile(w,vi){ const p=safe(()=>window.V20VOC&&V20VOC.pic(w),null); const own=p&&(p.src==="word"||p.src==="mine"||p.src==="img");
+  const sh=String(vi||"").split(/[(（]/)[0].replace(/[.。]\s*$/,"").trim(); if(!sh&&!own) return "";
+  const pic=!own?"":p.img?`<img src="${esc(p.img)}" alt="">`:p.e?`<span class="kjt-rese" aria-hidden="true">${esc(p.e)}</span>`:"";
+  return `<i class="kjt-plus kjt-eqs">=</i><span class="kjt-res${pic?"":" kjt-res-t"}">${pic}<b>${esc(sh.length>34?sh.slice(0,32)+"…":sh)}</b></span>` }
 const hasPic=w=>[...String(w)].some(isK);
 const autoOK=()=>safe(()=>!!(window.KXS&&typeof KX!=="undefined"&&KX&&KX.ready),false);
 const ready=()=>safe(()=>KT().ready(),Promise.resolve(false));
@@ -171,7 +183,7 @@ function detHTML(c){ const k=KT(); const d=k&&k.info(c); if(!d) return k&&k.canA
   const o=ST.mode===1?{noArt:1}:ST.mode===2?{noInk:1}:{};
   const ws=wordsOf(c,8);
   return `<div class="kjt-nav"><button type="button" class="btn ghost small" data-kjt="back">← Bộ tranh</button><span style="flex:1"></span>${i>0?`<button type="button" class="btn ghost small" data-kjt="det" data-k="${esc(L[i-1])}">← ${esc(L[i-1])}</button>`:""}${i<L.length-1?`<button type="button" class="btn ghost small" data-kjt="det" data-k="${esc(L[i+1])}">${esc(L[i+1])} →</button>`:""}</div>
-  <div class="kjt-det"><div class="kjt-big">${k.svg(c,o)}</div><div class="kjt-info">
+  <div class="kjt-det${isV3(c)?" kjt-det3":""}">${isV3(c)?(ST.mode===0?duo(c,{cls:"kjt-big"})+eqRow(c):`<div class="kjt-big kjt-big1">${k.svg(c,{view:ST.mode===1?"ink":"pic"})}</div>`):`<div class="kjt-big">${k.svg(c,o)}</div>`}<div class="kjt-info">
     <div class="kjt-chrow">${ST.mode===2?`<span class="kjt-ch jp kjt-hide">?</span>`:`<span class="kjt-ch jp">${esc(c)}</span>`}<div><div class="kjt-hv">${ST.mode===2?"…":esc(hvOf(c))}</div><div>${ST.mode===2?"Nhìn tranh, đoán xem là chữ gì?":esc(viOf(c))}</div>${e&&ST.mode!==2?`<div class="small muted">On: <span class="jp">${esc((e.on||[]).join("、")||"—")}</span> · Kun: <span class="jp">${esc((e.kun||[]).join("、")||"—")}</span></div>`:""}</div></div>
     <p class="kjt-title">🖼 ${esc(d.t)}</p>${ST.mode===2?"":`<p class="kjt-story">${esc(d.s)}</p>`}
     <div class="kjt-acts"><button type="button" class="btn small primary" data-kjt="write">✍ Xem viết nét trên tranh</button><button type="button" class="btn small" data-kjt="mode">👁 ${esc(MODES[(ST.mode+1)%3])}</button><button type="button" class="btn ghost small" data-kjt="kx" data-k="${esc(c)}">📖 Thẻ chữ Hán</button></div>
@@ -219,6 +231,14 @@ function winfo(w){ const x=BYW.get(w); if(x) return {r:x[1],vi:x[2],st:x[4]};
   const t=safe(()=>KX.ready&&KX.TB?KX.TB[w]:null,null);
   return {r:(X&&X[0])||(e&&e[1])||(t&&t.r)||"",vi:(X&&X[2])||(t&&t.vi)||(e&&e[3])||"",st:""} }
 function kpanel(c,big){ const k=KT(); if(!k) return ""; const hand=k.has(c); const d=hand&&k.info(c); const A=!hand&&k.autoInfo(c); const why=safe(()=>window.KJART&&KJART.why(c),null); const e=safe(()=>KX.ready?KX.BY[c]:null,null);
+  if(hand&&isV3(c)) return `<div class="kjt-kp kjt-kp3${big?" big":""}" data-c="${esc(c)}">${duo(c)}${eqRow(c)}<div class="kjt-kpi">
+    <div class="kjt-chrow"><span class="kjt-ch2 jp">${esc(c)}</span><div><div class="kjt-hv">${esc(hvOf(c))}</div><div>${esc(viOf(c))}</div>${e?`<div class="small muted">On: <span class="jp">${esc((e.on||[]).join("、")||"—")}</span> · Kun: <span class="jp">${esc((e.kun||[]).join("、")||"—")}</span></div>`:""}</div></div>
+    <p class="kjt-title">🖼 ${esc(d.t)}</p><p class="kjt-story">${esc(d.s)}</p>
+    <div class="kjt-acts"><button type="button" class="btn small primary" data-kjt="kanim">✍ Xem viết nét</button><button type="button" class="btn ghost small" data-kjt="kx" data-k="${esc(c)}">📖 Thẻ chữ Hán</button></div></div></div>`;
+  if(!hand&&isA3(c)) return `<div class="kjt-kp kjt-kp3${big?" big":""}" data-c="${esc(c)}">${duo(c,{cap1:"① Tranh ghép từ bộ phận"})}${eqRow(c)}<div class="kjt-kpi">
+    <div class="kjt-chrow"><span class="kjt-ch2 jp">${esc(c)}</span><div><div class="kjt-hv">${esc(hvOf(c))}</div><div>${esc(viOf(c))}</div>${e?`<div class="small muted">On: <span class="jp">${esc((e.on||[]).join("、")||"—")}</span> · Kun: <span class="jp">${esc((e.kun||[]).join("、")||"—")}</span></div>`:""}</div></div>
+    <p class="kjt-title">🧩 Ghép chữ từ các bộ phận</p>${why&&why.text?`<p class="kjt-why">${why.badge||""} ${why.text}</p>`:""}
+    <div class="kjt-acts"><button type="button" class="btn small primary" data-kjt="kanim">✍ Xem viết nét</button><button type="button" class="btn ghost small" data-kjt="kx" data-k="${esc(c)}">📖 Thẻ chữ Hán</button></div></div></div>`;
   return `<div class="kjt-kp${big?" big":""}" data-c="${esc(c)}"><div class="kjt-kpic">${k.pic(c)||`<span class="kjt-pc jp">${esc(c)}</span>`}</div><div class="kjt-kpi">
     <div class="kjt-chrow"><span class="kjt-ch2 jp">${esc(c)}</span><div><div class="kjt-hv">${esc(hvOf(c))}</div><div>${esc(viOf(c))}</div>${e?`<div class="small muted">On: <span class="jp">${esc((e.on||[]).join("、")||"—")}</span> · Kun: <span class="jp">${esc((e.kun||[]).join("、")||"—")}</span></div>`:""}</div></div>
     ${hand?`<p class="kjt-title">🖼 ${esc(d.t)}</p><p class="kjt-story">${esc(d.s)}</p>`:`<p class="kjt-title">🧩 Tranh bộ phận — mỗi màu là một phần của chữ</p>`}
@@ -228,7 +248,7 @@ function kpanel(c,big){ const k=KT(); if(!k) return ""; const hand=k.has(c); con
 function wordHTML(w){ const I=winfo(w); const ks=[...new Set([...w].filter(isK))]; const st=I.st||autoStory(w,I.vi);
   return `<div class="kjt kjt-wv"><div class="kjt-top"><b>🖼 Học bằng tranh</b><small>bấm vào một tranh để xem viết từng nét</small></div>
     <div class="kjt-wvh"><span class="kjt-wvw jp">${esc(w)}</span>${I.r?`<span class="jp kjt-wr">${esc(I.r)}</span>`:""}${I.vi?`<b>${esc(I.vi)}</b>`:""}<button type="button" class="kjt-say" data-kjt="say" data-w="${esc(w)}" data-r="${esc(I.r)}" aria-label="Nghe">🔊</button></div>
-    ${strip(w,{lg:1})}<p class="kjt-st">💡 ${esc(st)}</p>
+    ${strip(w,{lg:1,after:safe(()=>resTile(w,I.vi),"")})}<p class="kjt-st">💡 ${esc(st)}</p>
     <div class="kjt-acts"><button type="button" class="btn small" data-kjt="revw" data-ws="${esc(w)}">➕ Thêm vào lịch ôn</button><button type="button" class="btn ghost small kjt-nomark" data-m17="memo" data-w="${esc(w)}">🧠 Thẻ nhớ</button><button type="button" class="btn ghost small" data-kjt="open" data-t="bai">📚 Bài học từ bằng tranh</button></div>
     ${ks.length?`<h4 class="kjt-gh">Từng chữ trong từ</h4>${ks.map(c=>kpanel(c)).join("")}`:""}</div>` }
 function word(w){ if(!w||typeof kxModal!=="function") return; ST.body=null; const b=kxModal(`<div class="kjt"><p class="muted">Đang vẽ tranh cho <span class="jp">${esc(w)}</span>…</p></div>`,"kjt-dlg");
@@ -237,6 +257,7 @@ function word(w){ if(!w||typeof kxModal!=="function") return; ST.body=null; cons
 /* ================= SỰ KIỆN ================= */
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-kjt]"); if(!b) return; const a=b.dataset.kjt;
   if(a==="open"){ e.preventDefault(); safe(()=>kxUnlock()); open(b.dataset.t||ST.tab||"bai",b.dataset.k||null); return }
+  if(a==="zoom"){ e.preventDefault(); const dq=b.closest(".kjt-duo"); if(dq) dq.classList.toggle("kjt-zoom"); return }
   if(a==="tab"){ ST.tab=b.dataset.t; if(ST.tab!=="tranh") ST.det=null; paint(); return }
   if(a==="les"){ ST.les=b.dataset.l; paint(false); return }
   if(a==="det"){ e.preventDefault(); const wv=b.closest(".kjt-wv"); if(wv){ const pn=wv.querySelector(`.kjt-kp[data-c="${b.dataset.k}"]`); if(pn){ pn.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(()=>safe(()=>KT().anim(pn.querySelector(".kjt-kpic .kjt-svg"))),350) } return } showDet(b.dataset.k); return }
@@ -254,7 +275,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   if(a==="qs"){ ST.qs=b.dataset.l; paint(false); return }
   if(a==="quiz"){ quizStart(b.dataset.l||"all"); return }
   if(a==="qx"){ ST.qz=null; paint(); return }
-  if(a==="qa"){ const z=ST.qz; if(!z||z.pick!=null) return; z.pick=+b.dataset.j; const q=z.qs[z.i]; if(q.o[z.pick]===q.a) z.ok++; else z.miss.push(q.t==="k"?q.c:q.x[0]);
+  if(a==="qa"){ const z=ST.qz; if(!z||z.pick!=null) return; z.pick=+b.dataset.j; const q=z.qs[z.i]; if(q.o[z.pick]===q.a) z.ok++; else z.miss.push(q.t==="k"?q.c:q.x[0]); if(q.t!=="k") safe(()=>V18.gradeQ({key:q.x[0]},q.o[z.pick]===q.a));
     if(q.t==="k"){ const m=M(); if(!m.seen.includes(q.c)){ m.seen.push(q.c) } } paint(false); return }
   if(a==="qn"){ const z=ST.qz; if(!z) return; z.i++; z.pick=null; if(z.i>=z.qs.length){ const m=M(); if(m.best[z.scope]==null||z.ok>m.best[z.scope]) m.best[z.scope]=z.ok; dirty() } paint(false); return }
 });
@@ -263,13 +284,14 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 function kxSection(ch){ const k=KT(); if(!k) return ""; if(!k.has(ch)) return kxAuto(ch); const d=k.info(ch); if(!d||!k.svg(ch)) return "";
   const ws=wordsOf(ch,4);
   return `<div class="kxsec kjt-kx"><div class="eyebrow">🖼 Tranh chữ — nhìn tranh nhớ chữ, ghép tranh nhớ từ</div>
-    <div class="kjt-kxrow"><div class="kjt-kxpic">${k.svg(ch)}</div><div class="kjt-kxinfo"><b>${esc(d.t)}</b><p class="small" style="margin:4px 0">${esc(d.s)}</p>
-      <div class="row" style="gap:6px"><button type="button" class="btn small" data-kjt="kwrite">✍ Viết trên tranh</button><button type="button" class="btn ghost small" data-kjt="open" data-t="tranh" data-k="${esc(ch)}">🖼 Mở bộ tranh</button></div></div></div>
+    ${isV3(ch)?`${duo(ch,{cls:"kjt-kxpic kjt-kxpic3"})}${eqRow(ch)}<div class="kjt-kxinfo"><b>${esc(d.t)}</b><p class="small" style="margin:4px 0">${esc(d.s)}</p>
+      <div class="row" style="gap:6px"><button type="button" class="btn small" data-kjt="kwrite">✍ Xem viết nét</button><button type="button" class="btn ghost small" data-kjt="open" data-t="tranh" data-k="${esc(ch)}">🖼 Mở bộ tranh</button></div></div>`:`<div class="kjt-kxrow"><div class="kjt-kxpic">${k.svg(ch)}</div><div class="kjt-kxinfo"><b>${esc(d.t)}</b><p class="small" style="margin:4px 0">${esc(d.s)}</p>
+      <div class="row" style="gap:6px"><button type="button" class="btn small" data-kjt="kwrite">✍ Viết trên tranh</button><button type="button" class="btn ghost small" data-kjt="open" data-t="tranh" data-k="${esc(ch)}">🖼 Mở bộ tranh</button></div></div></div>`}
     ${ws.length?`<div class="kjt-kxws">${ws.map(x=>`<div class="kjt-kxw">${strip(x[0],{sm:1})}<div><span class="jp kjt-ww2">${esc(x[0])}</span> <span class="jp small">${esc(x[1])}</span> · <b>${esc(x[2])}</b><button type="button" class="kjt-say" data-kjt="say" data-w="${esc(x[0])}" data-r="${esc(x[1])}" aria-label="Nghe">🔊</button><div class="small muted">💡 ${esc(x[4]||autoStory(x[0],x[2]))}</div></div></div>`).join("")}</div>`:""}
   </div>` }
 function kxAuto(ch){ const k=KT(); if(!autoOK()||!k.canAuto(ch)) return ""; const A=k.autoInfo(ch); const ws=wordsOf(ch,4);
   return `<div class="kxsec kjt-kx"><div class="eyebrow">🧩 Tranh bộ phận — mỗi màu là một phần của chữ</div>
-    <div class="kjt-kxrow"><div class="kjt-kxpic">${k.autoSvg(ch)}</div><div class="kjt-kxinfo">${A&&A.legend.length?`<div class="kjt-lg">${A.legend.map(l=>`<span class="kjt-lgi" style="--c:${l.col}"><b class="jp">${esc(l.c||"…")}</b> ${esc(String(l.vi).split("—").slice(-1)[0].trim())}</span>`).join("")}</div>`:""}
+    ${isA3(ch)?duo(ch,{cap1:"① Tranh ghép từ bộ phận"})+eqRow(ch):""}<div class="kjt-kxrow">${isA3(ch)?"":`<div class="kjt-kxpic">${k.autoSvg(ch)}</div>`}<div class="kjt-kxinfo">${A&&A.legend.length?`<div class="kjt-lg">${A.legend.map(l=>`<span class="kjt-lgi" style="--c:${l.col}"><b class="jp">${esc(l.c||"…")}</b> ${esc(String(l.vi).split("—").slice(-1)[0].trim())}</span>`).join("")}</div>`:""}
       <p class="small muted" style="margin:6px 0">Nhìn màu để tách chữ thành từng phần; tranh mờ phía sau là hình của phần đó.</p>
       <div class="row" style="gap:6px"><button type="button" class="btn small" data-kjt="kwrite">✍ Viết trên tranh</button></div></div></div>
     ${ws.length?`<div class="kjt-kxws">${ws.map(x=>`<div class="kjt-kxw">${strip(x[0],{sm:1})}<div><span class="jp kjt-ww2">${esc(x[0])}</span> <span class="jp small">${esc(x[1])}</span> · <b>${esc(x[2])}</b><button type="button" class="kjt-say" data-kjt="say" data-w="${esc(x[0])}" data-r="${esc(x[1])}" aria-label="Nghe">🔊</button> <button type="button" class="kjt-lnk" style="margin:0" data-kjt="word" data-w="${esc(x[0])}">xem bằng tranh →</button><div class="small muted">💡 ${esc(x[4]||autoStory(x[0],x[2]))}</div></div></div>`).join("")}</div>`:""}
@@ -354,12 +376,50 @@ const css=document.createElement("style"); css.textContent=`
 .kjt-kxw .kjt-strip{margin:0}
 .kjt-memo{border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin:8px 0;background:var(--paper)}
 .kjt-memoh{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;font-size:14px}
-.kjt-lg2 .kjt-t{width:112px}.kjt-lg2 .kjt-t .kjt-svg,.kjt-lg2 .kjt-pc{width:112px;height:112px;border-radius:16px}.kjt-lg2 .kjt-pc{font-size:60px}.kjt-lg2 .kjt-t b{font-size:13px}
-.kjt-lg2 .kjt-plus,.kjt-lg2 .kjt-kana{margin-top:-36px;font-size:24px}
+.kjt-lg2 .kjt-t{width:136px}.kjt-lg2 .kjt-t .kjt-svg,.kjt-lg2 .kjt-pc{width:136px;height:136px;border-radius:18px}.kjt-lg2 .kjt-pc{font-size:72px}.kjt-lg2 .kjt-t b{font-size:14px}.kjt-lg2 .kjt-t small{font-size:12px}
+.kjt-lg2 .kjt-plus,.kjt-lg2 .kjt-kana{margin-top:-40px;font-size:26px}
+@media (max-width:480px){.kjt-lg2 .kjt-t{width:112px}.kjt-lg2 .kjt-t .kjt-svg,.kjt-lg2 .kjt-pc{width:112px;height:112px}}
+.kxdlg.kjt-dlg{max-width:780px}
+.kjt-res{align-self:flex-start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:136px;min-height:136px;box-sizing:border-box;border:2px dashed var(--line);border-radius:18px;background:var(--paper);color:var(--ink);padding:8px;text-align:center}
+.kjt-res b{font-size:14px;line-height:1.25}.kjt-res-t b{font-size:17px}
+.kjt-res img{width:84px;height:84px;border-radius:12px;object-fit:cover}
+.kjt-rese{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-size:58px;line-height:1.1}
+.kjt-lg2 .kjt-eqs{margin-top:-40px}
+@media (max-width:480px){.kjt-res{width:112px;min-height:112px}.kjt-rese{font-size:46px}}
+.kjt-duo{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:start;max-width:700px}
+.kjt-duo figure{margin:0;min-width:0}
+.kjt-duo figcaption{font-size:12px;color:var(--muted);text-align:center;margin-top:4px;line-height:1.25}
+.kjt-duo .kjt-svg{border-radius:18px}
+.kjt-arrow{font-style:normal;font-weight:800;font-size:24px;color:var(--muted);align-self:center;margin-top:-18px}
+.kjt-zb{border:0;background:none;padding:0;margin:0;display:block;width:100%;cursor:zoom-in;font:inherit;color:inherit}
+.kjt-duo.kjt-zoom{grid-template-columns:minmax(0,1fr);max-width:520px}
+.kjt-duo.kjt-zoom .kjt-arrow{transform:rotate(90deg);justify-self:center;margin:0}
+.kjt-duo.kjt-zoom .kjt-zb{cursor:zoom-out}
+@media (max-width:560px){
+  .kjt-duo{grid-template-columns:minmax(0,1fr);max-width:340px;margin-left:auto;margin-right:auto}
+  .kjt-duo .kjt-arrow{transform:rotate(90deg);justify-self:center;margin:0}
+  .kjt-duo.kjt-zoom{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);max-width:none}
+  .kjt-duo.kjt-zoom .kjt-arrow{transform:none;align-self:center;margin-top:-18px}
+}
+.kjt-eq{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0 2px}
+.kjt-eq i{font-style:normal;color:var(--muted);font-weight:800}
+.kjt-eq .kjt-lgi{font-size:14px;padding:4px 9px}
+.kjt-eqe{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-size:17px;line-height:1}
+.kjt-eqr{border:2px solid var(--accent);border-radius:8px;padding:3px 9px;font-size:14px;color:var(--ink);background:var(--sheet)}
+.kjt-eqr b{font-size:17px}
+.kjt-kp.kjt-kp3{display:block}
+.kjt-kp3 .kjt-kpi{margin-top:10px}
+.kjt-kp3 .kjt-kpic,.kjt-duo .kjt-kpic{max-width:none}
+.kjt-det.kjt-det3{display:block}
+.kjt-det3 .kjt-info{margin-top:12px}
+.kjt-det3 .kjt-big{max-width:none;margin:0;width:auto}
+.kjt-det3 .kjt-big1{max-width:380px}
+.kjt-kxpic.kjt-kxpic3{width:auto;flex:none}
+.kjt-kx .kjt-duo{margin-top:6px}
 .kjt-wvh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.kjt-wvw{font-size:40px;font-weight:800;line-height:1.1}
-.kjt-kp{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:start;border-top:1px dashed var(--line);padding:12px 0}
+.kjt-kp{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:14px;align-items:start;border-top:1px dashed var(--line);padding:12px 0}
 .kjt-kp.big{grid-template-columns:minmax(200px,300px) 1fr;border-top:0}
-@media (max-width:560px){.kjt-kp,.kjt-kp.big{grid-template-columns:1fr}.kjt-kpic{max-width:240px}}
+@media (max-width:560px){.kjt-kp,.kjt-kp.big{grid-template-columns:1fr}.kjt-kpic{max-width:300px}}
 .kjt-kpic .kjt-svg{border-radius:16px}.kjt-ch2{font-size:46px;line-height:1;font-weight:700}
 .kjt-lg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .kjt-lgi{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;padding:3px 8px;font-size:13px;color:var(--ink);background:var(--sheet)}

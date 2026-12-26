@@ -87,7 +87,7 @@ function remember(k){ RECENT.push(k); if(RECENT.length>40) RECENT.shift() }
    62% câu bốc theo độ cần ôn, 38% bốc ngẫu nhiên trong các từ thông dụng để vẫn gặp từ mới.
    Dạng câu: dạng nào bạn đúng thấp (ở phần luyện chính 60 ngày + 30 câu gần nhất trong game) được ra nhiều hơn, tối đa ×1.8.
    Ngữ pháp: 30% mẫu bạn hay sai, 30% mẫu của tuần đang học, còn lại ngẫu nhiên. */
-function needW(x,ws,wk){ let w=0; const c=wk[x.w]; if(c) w+=1.5+Math.min(3,c.n||1)*.8; const s=ws[x.w]; if(s){ if(s.d<=TODAY&&s.b<7) w+=1.6; if(s.x) w+=Math.min(3,s.x)*.7; if(s.b<4) w+=.5 } return w }
+function needW(x,ws,wk){ let w=0; const c=wk[x.w]; if(c) w+=1.5+Math.min(3,c.n||1)*.8; const s=ws[x.w]; if(s){ if(s.d<=TODAY&&s.b<7) w+=1.6; if(s.x) w+=Math.min(3,s.x)*.7; if(s.b<4) w+=.5 } if(window.V37) w+=V37.hot(x.w); return w }
 function pickWord(src,filter){
   const pool=poolOf(src).filter(x=>!RECENT.includes(x.w)&&(!filter||filter(x))); if(!pool.length) return pick(poolOf(src));
   const ws=S.ws||{}, wk=M().wk||{};
@@ -244,11 +244,13 @@ function dailyEnergy(){ const g=M(); if(g.enDay===TODAY) return; const all=safe(
 SCREENS.hub=function(m){ title("Trò chơi học tiếng Nhật"); dailyEnergy(); const g=M(); const r=g.g2.run;
   m.innerHTML=`<div class="v18-wrap"><p class="v18-lead">Các trò chơi dùng đúng từ vựng, chữ Hán, câu và ngữ pháp trong sổ. Từ bạn chọn sai sẽ quay lại ở trận sau, và từ đến hạn ôn được ưu tiên.</p>${safe(()=>weakNote(),"")}
   <div class="v18-games">
-    <button type="button" class="v18-gcard g1" data-v18="g1"><div class="v18-gart">${A.bg("forest")}<div class="v18-gh">${A.hero(g.cls||"knight",{wt:g.eq.w,at:g.eq.a,el:g.el||"earth"})}</div><div class="v18-gm">${A.mon("slime")}</div></div>
-      <div class="v18-gtx"><div class="jp v18-gjp">言葉の冒険</div><h3>Phiêu lưu đánh quái</h3><p>Trả lời đúng để chém quái, tích năng lượng dùng kỹ năng và hồi máu. 7 vùng đất, 42 chặng, boss, quái đồng hành, tháp vô tận và đấu trường đối kháng.</p>
-      <div class="v18-gst">Nhân vật Lv ${g.lv} · ${Object.keys(g.st).length}/42 chặng · tháp tầng ${g.tw.best||0}</div></div></button>
-    <button type="button" class="v18-gcard g2" data-v18="g2"><div class="v18-gart">${A.bg("cave")}<div class="v18-cards"><span class="v18-mini atk jp">食べる</span><span class="v18-mini def jp">守る</span><span class="v18-mini sk jp">〜ながら</span></div><div class="v18-gm">${A.mon("ninetail")}</div></div>
-      <div class="v18-gtx"><div class="jp v18-gjp">言葉の塔</div><h3>Tháp Bài (kiểu Slay the Spire)</h3><p>Chọn N5 / N4 / N3, đi qua 13 phòng rẽ nhánh. Mỗi lượt 3 năng lượng, rút 5 lá bài tiếng Nhật; xem ý định của quái rồi đánh đúng lá. Nghỉ để ôn, nhặt thẻ mới, hạ boss cuối chương. Một lượt chơi khoảng 15–25 phút.</p>
+    ${window.THAPDAU&&THAPDAU.the?THAPDAU.the():""}
+    ${window.THANH?THANH.the():""}
+    <button type="button" class="v18-gcard g1" data-v18="g1">${window.CHIEN?CHIEN.tile():`<div class="v18-gart">${A.bg("forest")}<div class="v18-gh">${A.hero(g.cls||"knight",{wt:g.eq.w,at:g.eq.a,el:g.el||"earth"})}</div><div class="v18-gm">${A.mon("slime")}</div></div>`}
+      <div class="v18-gtx"><div class="jp v18-gjp">言葉の冒険</div><h3>Phiêu lưu</h3><p>Chạy và chém liên tục giữa đàn quái. Chém đúng con mang chữ, nhặt kana ghép cách đọc, chạy qua cổng trợ từ, đứng đúng ô để phá khiên trùm. 7 vùng đất, mỗi ván 3–6 phút.</p>
+      <div class="v18-gst">${window.CHIEN?CHIEN.moTa():`Nhân vật Lv ${g.lv}`}</div></div></button>
+    <button type="button" class="v18-gcard g2" data-v18="g2">${window.G2U?`<div class="v18-gart g2-tile"><img class="a" src="${G2U.picURL("h_knight")}" alt=""><img class="b" src="${G2U.picURL("dragon")}" alt=""><span class="c">${G2U.card({id:"t1",t:"strike",ty:"atk",n:"Chém",jp:"斬",cost:1,w:"勇気",d:"Gây <b>6</b> sát thương"})}${G2U.card({id:"t2",t:"heavy",ty:"atk",n:"Trảm mạnh",jp:"断",cost:2,r:1,w:"挑戦",d:"Gây <b>14</b> sát thương"})}${G2U.card({id:"t3",t:"defend",ty:"def",n:"Đỡ đòn",jp:"守",cost:1,w:"守る",d:"Được <b>5</b> giáp"})}</span></div>`:`<div class="v18-gart">${A.bg("cave")}<div class="v18-cards"><span class="v18-mini atk jp">食べる</span><span class="v18-mini def jp">守る</span><span class="v18-mini sk jp">〜ながら</span></div><div class="v18-gm">${A.mon("ninetail")}</div></div>`}
+      <div class="v18-gtx"><div class="jp v18-gjp">言葉の塔</div><h3>Tháp Bài (kiểu Slay the Spire)</h3><p>Chọn N5 / N4 / N3, đi qua 13 phòng rẽ nhánh. Mỗi lượt 3 năng lượng, rút 5 lá bài tiếng Nhật; xem ý định của quái rồi kéo lá vào con cần đánh. Ra các từ nối nhau để ghép <b class="jp">役</b>, nhận phước thần, đặt cược câu khó, thắng rồi thì leo <b class="jp">段</b> khó hơn. Một lượt chơi khoảng 15–25 phút.</p>
       <div class="v18-gst">${r?"Đang có lượt chơi dở · bấm để chơi tiếp":`Đã chơi ${g.g2.runs||0} lượt · thắng ${g.g2.wins||0}`}</div></div></button>
   </div>
   <div class="v18-energy">${A.ic.bolt.replace("currentColor","#FCC419")}<div><b>Năng lượng dự trữ: ${g.en||0}/10</b><small>Làm bài trong sổ: mỗi câu đúng nạp 1 ⚡, xong hết nhiệm vụ hôm nay được thêm 5 ⚡. Vào trận ở Phiêu lưu sẽ mang theo tối đa 4 ⚡ để dùng kỹ năng ngay từ đầu.</small></div></div></div>` };

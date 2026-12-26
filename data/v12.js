@@ -350,12 +350,12 @@ const IC={
 };
 const GROUPS=[
   {k:"home",l:"Hôm nay",ic:IC.home,views:["today"]},
-  {k:"learn",l:"Học",ic:IC.book,views:["vocab","kanji","kb"]},
+  {k:"learn",l:"Học",ic:IC.book,views:["vocab","news","kanji","kb"]},
   {k:"practice",l:"Luyện",ic:IC.pen,views:["practice","review","listen","exam","coach"]},
   {k:"play",l:"Chơi",ic:IC.game,views:["games","garden"]},
   {k:"me",l:"Tiến độ",ic:IC.chart,views:["stats","plan"]}
 ];
-const VIEW_L={today:"Hôm nay",vocab:"Từ vựng",kanji:"Kanji",kb:"Kiến thức",practice:"Luyện đề",review:"Ôn tập",listen:"Nghe",exam:"Thi thử",coach:"Huấn luyện",games:"Chơi & nhớ",garden:"Vườn & cửa hàng",stats:"Phân tích",plan:"Lộ trình"};
+const VIEW_L={today:"Hôm nay",vocab:"Từ vựng",news:"Đọc báo",kanji:"Kanji",kb:"Kiến thức",practice:"Luyện đề",review:"Ôn tập",listen:"Nghe",exam:"Thi thử",coach:"Huấn luyện",games:"Chơi & nhớ",garden:"Vườn & cửa hàng",stats:"Phân tích",plan:"Lộ trình"};
 
 /* ---------- lời thoại ---------- */
 const L={
@@ -638,7 +638,9 @@ const _render=window.render;
 window.render=function(){
   let r;
   if(view==="garden"&&!(window.V13&&V13.renderGarden)) view="games";
-  if(view==="garden"){ try{ if(typeof lkHide==="function") lkHide(); setTabs(); V13.renderGarden(document.getElementById("main")) }catch(e){console.error("[v13]",e)} }
+  if(view==="news"&&!(window.BAO46&&BAO46.trang)) view="vocab";
+  if(view==="news"){ try{ if(typeof lkHide==="function") lkHide(); setTabs(); BAO46.trang(document.getElementById("main")) }catch(e){console.error("[v46]",e)} }
+  else if(view==="garden"){ try{ if(typeof lkHide==="function") lkHide(); setTabs(); V13.renderGarden(document.getElementById("main")) }catch(e){console.error("[v13]",e)} }
   else r=_render.apply(this,arguments);
   try{afterRender()}catch(e){console.error("[v12]",e)}
   try{ if(window.V13&&V13.afterRender) V13.afterRender() }catch(e){console.error("[v13]",e)}

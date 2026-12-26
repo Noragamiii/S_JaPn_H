@@ -1,0 +1,39 @@
+/* Sổ luyện N3 — v45: hình của từ */
+.h45-svg{display:block;width:100%;height:auto;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
+.h45-img{display:block;width:100%;max-height:220px;object-fit:contain;background:var(--sheet,#fff)}
+.h45-c{width:min(100%,264px);margin:0 auto;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink,#222) 14%,transparent),0 3px 10px rgba(0,0,0,.10)}
+.h45-c.meet{width:min(100%,280px);margin:4px auto 12px}
+.h45-c.hoi{width:min(100%,232px)}
+.n7-top2 .h45-c{margin-bottom:12px}
+#v18 .k8-meet .h45-c.meet{width:min(72%,240px);margin:2px auto 10px;border:3px solid #d9b877;box-shadow:none}
+/* thẻ nhớ: cảnh → nghĩa, hoàn cảnh, cách dùng → tranh từng chữ → phần còn lại */
+.m17-memo{display:flex;flex-direction:column}
+.m17-memo>.m20-goback{order:-9;align-self:flex-start}.m17-memo>.m17-head{order:-8}.m17-memo>.m20-pic{order:-7}.m17-memo>.n7-memo{order:-6}.m17-memo>.kjt-memo{order:-5}.m17-memo>.m45-b{order:-4}
+.m17-memo>.n7-memo~.m17-vi{display:none}
+.m20-pic.m45{display:block;position:relative;padding:0;margin:10px 0 4px;background:none;border:0}
+.m20-pic.m45 .h45-c{width:min(100%,300px)}
+.h45-nh{display:block;text-align:center;font-size:12px;color:var(--muted);margin-top:5px}
+.m45-b{display:grid;gap:6px;margin:8px 0}
+.h45-dt{border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--paper)}
+.h45-dt>summary{cursor:pointer;padding:10px 0;font-size:14px;font-weight:700;line-height:1.4}
+.h45-dt[open]{padding-bottom:10px}
+/* học theo hình */
+.h45-chips{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}.h45-chips::-webkit-scrollbar{display:none}.h45-chips button{flex:none}
+.h45-tien{height:6px;border-radius:9px;background:color-mix(in srgb,var(--ink) 12%,transparent);margin:8px 0 12px;overflow:hidden}.h45-tien i{display:block;height:100%;border-radius:9px;background:var(--accent)}
+.h45-the{display:grid;gap:12px;justify-items:center}
+.h45-the .h45-c{width:min(100%,400px)}.h45-the.mo .h45-c{width:min(74%,280px)}
+.h45-hoi{margin:0;font-size:18px;font-weight:800;text-align:center}
+.h45-go{display:flex;gap:14px;align-items:baseline;justify-content:center;flex-wrap:wrap;font-size:17px;font-weight:700;color:var(--accent)}.h45-go b{font-size:22px;letter-spacing:.08em;color:var(--ink)}
+.h45-nut{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,400px)}.h45-nut .btn{min-height:52px;font-size:16px;justify-content:center}
+.h45-d{text-align:center;display:grid;gap:6px;width:100%}
+.h45-tu{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}.h45-tu b{font-size:34px;line-height:1.2}.h45-tu span{font-size:19px;color:var(--muted)}
+.h45-ng{font-size:19px;font-weight:800}
+.h45-sc{font-size:14.5px;color:var(--muted);line-height:1.5}
+.h45-cau{font-size:20px;line-height:1.9;font-family:var(--font-jp)}.h45-cau mark{background:none;color:var(--accent);font-weight:800;border-bottom:3px solid var(--accent)}.h45-cau ruby rt{font-size:.52em;color:var(--muted);font-weight:400}
+.h45-xong{display:grid;gap:12px;justify-items:center;text-align:center;padding:14px 0}.h45-xong>b{font-size:24px}
+.h45-sai{display:grid;gap:6px;width:100%;text-align:left}.h45-sai button{display:grid;grid-template-columns:62px auto auto 1fr;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;cursor:pointer}.h45-sai b{font-size:19px}.h45-sai small{color:var(--muted)}.h45-sai span:last-child{text-align:right;font-size:14px}
+@media (max-width:520px){.h45-the .h45-c{width:min(100%,330px)}.h45-the.mo .h45-c{width:min(70%,230px)}.h45-tu b{font-size:29px}.h45-cau{font-size:18px}}
+@media (max-height:520px){.h45-c.hoi{width:176px}#v18 .k8-meet .h45-c.meet{width:180px}}
+.h45-sai .h45-c.nho{width:62px;border-radius:9px;margin:0;box-shadow:none}
+.g2-qz.giau:not(:has(.v18-fb)) .g2c-w{filter:blur(9px);opacity:.75}
+.cv-qp .h45-c.hoi{width:138px}.lt-qp .h45-c.hoi{width:min(100%,186px)}

@@ -1,5 +1,5 @@
 /* Sổ luyện N3 — v24: 📘 Hướng dẫn cho người mới (Rừng Linh thú 言霊の森)
-   Dành cho người chưa từng chơi Pokémon: 11 chương ngắn, có hình minh hoạ màn trận, nút chiêu,
+   Dành cho người chưa từng chơi Pokémon: 12 chương ngắn, có hình minh hoạ màn trận, nút chiêu,
    bảng hệ bấm thử được, từ điển thuật ngữ và bài kiểm tra nhanh có thưởng.
    Nạp sau v20-lt.js. Mở bằng nút 📘 Hướng dẫn chơi (màn "ltguide"). */
 (function(){
@@ -71,6 +71,10 @@ const CH=[
   <li><b>Cuối lượt</b>: tính độc, bỏng, thời tiết… rồi sang lượt mới.</li></ol>
   <p><b>Thắng</b> khi máu đối thủ về 0 (với người giữ đền: hạ hết cả đội của họ). <b>Thua</b> khi cả đội bạn hết máu: không mất gì cả, đội được đưa về suối nước nóng hồi phục, lần sau người giữ đền còn nương tay hơn.</p>
   <p class="gd-tip">Đổi linh thú hay dùng thuốc thì <b>mất lượt</b>: đối thủ vẫn đánh bạn trong lượt đó. Nên đổi khi con đang đứng bị khắc nặng.</p>`],
+ ["🌀","Né đòn, khí, tuyệt kỹ",()=>`<h3>Sân đấu mới: né, bay, phản đòn, tuyệt kỹ</h3>
+  <ol class="gd-ol"><li><b>Tới lượt đối thủ ra chiêu</b>, bạn có vài giây trả lời một câu 3 đáp án để <b>né</b>. Đúng và nhanh thì né hẳn, đúng thì chỉ nhận 45%, sai thì trúng đủ đòn.</li>
+  <li><b>Mỗi câu đúng tích khí <span class="jp">気</span></b>. Dùng khí để Bay vút, Thủ thế hoặc Liên kích, không mất lượt. Mẹo: thấy dòng "Sắp dùng" là chiêu hệ <span class="jp">土</span> thì Bay vút là né trọn.</li>
+  <li><b>Thanh <span class="jp">絆</span> đầy</b> thì bấm nút lớn <b class="jp">奥義</b> để linh thú tung tuyệt kỹ riêng của nó.</li></ol>${safe(()=>G.help32(),"")}`],
  ["🔥","Hệ khắc chế",()=>`<h3>Oẳn tù tì của linh thú</h3>
   <p>Mỗi linh thú có 1 hoặc 2 <b>hệ</b>, mỗi chiêu có 1 hệ. Ba con khởi đầu tạo thành vòng khắc dễ nhớ nhất:</p>
   <div class="gd-tri"><span>${B("water",12)} nước</span><b>dập</b><span>${B("fire",12)} lửa</span><b>đốt</b><span>${B("plant",12)} cỏ</span><b>hút</b><span>${B("water",12)} nước</span></div>
